@@ -1,0 +1,16 @@
+#!/bin/bash
+
+# ERROR FIX: 
+# We use a container that has both modern GLIBC (Ubuntu 20.04) AND X11 libraries.
+IMAGE="docker://nvidia/opengl:1.2-glvnd-runtime-ubuntu20.04"
+
+echo "--- GAME LAUNCH STARTING (CONTAINER MODE) ---"
+
+# 1. xvfb-run (Host): Creates the fake display (socket in /tmp/.X11-unix)
+# 2. apptainer (Container): Runs the game in a modern OS
+# 3. --bind /tmp: CRITICAL. Lets the container see the fake display socket.
+xvfb-run -a apptainer exec --bind $PWD:$PWD --bind /tmp $IMAGE ./KillTheClanker.x86_64 \
+    --audio-driver Dummy \
+    --rendering-driver opengl3 \
+    --verbose \
+    "$@"
